@@ -37,7 +37,7 @@ test('perfil aproveita largura Full HD com menu lateral e mantém navegação co
   assert.match(styles, /\.profile-settings \{ display: grid; grid-template-columns: 270px minmax\(0, 1fr\); max-width: none/);
   assert.match(styles, /\.profile-tabs \{[^}]*flex-direction: column/);
   assert.match(styles, /@media \(max-width: 760px\)[\s\S]*?\.profile-tabs \{[^}]*flex-direction: row/);
-  assert.match(styles, /\.profile-panel \.react-profile-form > \.react-button \{ margin-top: 18px; \}/);
+  assert.match(styles, /\.profile-panel \.react-profile-form > \.react-button \{ margin-top: var\(--space-5\); \}/);
 });
 
 test('excluir conta exige senha e confirmação explícita e remove a conta e anúncios atomicamente', () => {

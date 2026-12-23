@@ -457,7 +457,7 @@
 
 .profile-settings{background:#fffdf9;border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 36px #24302b0c;margin:34px 0 12px;max-width:980px;overflow:hidden}.profile-tabs{align-items:stretch;background:#f7f8f5;border-bottom:1px solid var(--line);display:flex;gap:6px;padding:12px 18px}.profile-tabs button{background:transparent;border:0;border-radius:9px;color:var(--muted);cursor:pointer;font:inherit;font-weight:650;padding:13px 20px;transition:background .18s,color .18s}.profile-tabs button:hover{background:#eaf1ed;color:var(--ink)}.profile-tabs button.active{background:var(--teal);color:#fff}.profile-tabs button:focus-visible{outline:3px solid #e5651c;outline-offset:2px}.profile-panel{padding:clamp(22px,3.5vw,38px)}.profile-panel-heading h2{font:500 clamp(1.45rem,2.4vw,1.9rem) Georgia,serif;margin:0 0 8px}.profile-panel-heading p{color:var(--muted);line-height:1.65;margin:0;max-width:700px}.profile-panel .react-profile-form,.profile-panel .profile-security-form{margin:26px 0 0;max-width:760px}.profile-current-value{align-items:center;background:#f6f8f5;border:1px solid var(--line);border-radius:10px;display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:24px;padding:15px 18px}.profile-current-value span{color:var(--muted);font-size:.9rem}.profile-current-value strong{color:var(--ink);font-size:1rem}.profile-current-value small{color:var(--muted);font-size:.78rem;margin-left:auto}.react-profile-grid input:read-only{background:#f2f4f1;color:#5e6c69}.react-profile-grid label small{color:var(--muted);font-size:.76rem;letter-spacing:0;text-transform:none}.react-profile-notice{background:#edf7f0;border:1px solid #cee5d5;border-radius:8px;color:#286742;line-height:1.5;margin:4px 0;padding:12px 14px}.react-profile-notice.error{background:#fff3ef;border-color:#f0d3c8;color:#9a402c}.profile-security-form .password-strength{margin-top:11px}.profile-confirmation{min-height:330px;justify-content:center}.profile-confirmation p{max-width:560px}.profile-confirmation .react-button{margin-top:8px;text-align:center}.profile-confirm-error{background:#a14e38}.profile-confirm-spinner{border:3px solid #dce7e2;border-radius:50%;border-top-color:var(--teal);height:52px;margin:0 auto 24px;width:52px}
 @media(max-width:620px){.profile-settings{margin-top:24px}.profile-tabs{gap:3px;padding:9px}.profile-tabs button{flex:1;font-size:.88rem;padding:12px 8px}.profile-panel{padding:22px 17px}.profile-current-value{align-items:flex-start;flex-direction:column;gap:5px}.profile-current-value small{margin-left:0}.profile-panel .react-profile-grid{grid-template-columns:1fr}.profile-security-form{width:100%}}
-.react-page:has(> .react-account-head) { max-width: 1760px; }
+.react-page:has(> .react-account-head) { max-width: 1600px; }
 .profile-settings { display: grid; grid-template-columns: 270px minmax(0, 1fr); max-width: none; min-height: 520px; }
 .profile-tabs { align-items: stretch; background: #f7f8f5; border-bottom: 0; border-right: 1px solid var(--line); flex-direction: column; gap: 7px; padding: 25px 16px; }
 .profile-tabs button { border-radius: 9px; min-height: 52px; padding: 14px 17px; position: relative; text-align: left; }
@@ -467,7 +467,7 @@
 .profile-panel-heading { margin-bottom: 4px; }
 .profile-panel-heading p { max-width: 900px; }
 .profile-panel .react-profile-form, .profile-panel .profile-security-form { max-width: 1120px; width: 100%; }
-.profile-panel .react-profile-form > .react-button { margin-top: 18px; }
+.profile-panel .react-profile-form > .react-button { margin-top: var(--space-5); }
 .profile-panel .react-profile-grid { column-gap: clamp(22px, 3vw, 48px); row-gap: 24px; }
 .profile-panel .react-profile-grid { align-items: start; }
 .profile-panel .react-profile-grid > label { align-content: start; min-width: 0; }
@@ -604,3 +604,19 @@
   .profile-delete-actions { align-items: stretch; flex-direction: column-reverse; }
   .profile-delete-actions > * { width: 100%; }
 }
+
+/* Align public page surfaces with the shared brand scale. */
+.react-page { max-width:1600px; }
+.react-property-card,.listing-property-card,.profile-panel { border-radius:var(--radius-card); box-shadow:var(--shadow-card); }
+.react-property-card { padding:var(--space-5); }
+.react-form input,.react-profile-grid input,.react-profile-grid select,.react-profile-grid textarea { border-radius:var(--radius-control); }
+.listing-property-card { overflow:hidden; }
+.listing-property-image { background:linear-gradient(145deg,#edf2ee,#e1e9e4); }
+@media (max-width:700px) {
+  .react-page { padding-left:var(--space-4); padding-right:var(--space-4); }
+  .react-property-grid { grid-template-columns:minmax(0,1fr); }
+  .listing-property-card { min-width:0; }
+  .listing-property-footer-actions { flex-wrap:wrap; }
+}
+
+.profile-settings { border-radius:var(--radius-card); box-shadow:var(--shadow-card); }
