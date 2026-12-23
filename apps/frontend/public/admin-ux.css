@@ -10,7 +10,7 @@
 }
 
 .admin-shell {
-  width: min(100%, 1640px);
+  width: min(100%, 1600px);
 }
 
 .admin-panel {
@@ -787,3 +787,12 @@
     padding: 16px 17px 18px;
   }
 }
+
+/* Shared visual tokens keep admin navigation and panels in line with the portal. */
+.admin-shell { gap:var(--space-6); max-width:1600px; }
+.admin-shell > aside > button { align-items:center; border-radius:var(--radius-control); min-height:44px; }
+.admin-shell > aside > button .admin-context-icon { display:grid; line-height:1; place-items:center; }
+.admin-panel:has(table) { min-width:0; }
+.admin-users-table tbody tr { border-radius:var(--radius-control); }
+.admin-opportunity-card-footer { border-radius:0 0 var(--radius-card) var(--radius-card); }
+@media (max-width:800px) { .admin-shell { gap:var(--space-4); }.admin-shell > aside { min-width:0; }.admin-shell > aside > button { flex:0 0 auto; }.admin-panel { max-width:100%; } }

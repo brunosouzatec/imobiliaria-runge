@@ -74,3 +74,12 @@
 @media(min-width:901px){.op-card-footer{align-content:center;grid-template-columns:minmax(0,1fr) 42px;margin:0}.op-card-footer .op-card-details{grid-column:1/-1}.op-card-footer .op-share-button{grid-column:1/-1;justify-self:center}.op-card-footer .op-whatsapp{grid-column:1/-1}}
 @media(max-width:620px){.op-card-footer{align-items:center;display:grid;grid-template-columns:minmax(0,1fr) 42px}.op-card-footer .op-card-details{grid-column:1}.op-card-footer .op-share-button{grid-column:2;grid-row:1}.op-card-footer .op-whatsapp,.op-card-footer .op-share-status{grid-column:1/-1}.op-card-footer .op-share-button{width:42px}}
 @media(max-width:760px){.op-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* The shared tokens keep public opportunity cards aligned with property cards. */
+.op-main { max-width:1600px; }
+.op-toolbar,.op-card,.op-detail-card,.op-empty { border-radius:var(--radius-card); }
+.op-card { box-shadow:var(--shadow-card); }
+.op-field input,.op-field select,.op-button,.op-card-footer .op-whatsapp { border-radius:var(--radius-control); }
+.op-card-meta { min-width:0; }
+.op-card-footer a { min-height:42px; }
+@media(max-width:620px) { .op-main { padding-left:var(--space-4); padding-right:var(--space-4); }.op-card { min-width:0; } }

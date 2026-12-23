@@ -1,4 +1,3 @@
-:root { --ink: #173c3d; --muted: #667473; --cream: #f5f4ef; --green: #08716d; --accent: #e5651c; --line: #dce5df; }
 * { box-sizing: border-box; }
 body { background: var(--cream); color: var(--ink); font-family: Arial, sans-serif; margin: 0; }
 .form-header { position: sticky; top: 0; z-index: 1000; background: rgba(255, 253, 249, .96); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
@@ -146,3 +145,14 @@ body { background: var(--cream); color: var(--ink); font-family: Arial, sans-ser
 .password-strength-head,
 .password-strength-head strong { font-size: .88rem; }
 .password-strength li { font-size: .88rem; line-height: 1.4; }
+
+/* Account and property forms share predictable control geometry. */
+.fields-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.fields-grid > .field { min-width:0; }
+.property-form,.user-form { border-radius:var(--radius-card); box-shadow:var(--shadow-card); }
+.property-form input,.property-form select,.property-form textarea,.user-form input,.user-form select,.user-form textarea { border-radius:var(--radius-control); min-width:0; width:100%; }
+.user-type-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.user-type-card { border-radius:var(--radius-card); }
+@media(max-width:760px) { .user-type-grid { grid-template-columns:minmax(0,1fr); }.form-section { margin-bottom:var(--space-5); }.form-next-button,.property-form > button.react-button { max-width:100%; } }
+
+@media(max-width:760px){.fields-grid{grid-template-columns:minmax(0,1fr)}}
