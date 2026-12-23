@@ -25,6 +25,13 @@ services:
     image: ${IMAGE_NAME:-imobiliaria-runge:local}
     container_name: imobiliaria-runge
     restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
     depends_on:
       mysql:
         condition: service_healthy

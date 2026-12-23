@@ -64,12 +64,21 @@ test('shared controls expose focus styles and honor reduced motion', () => {
   assert.match(stylesheet, /:where\(a, button, input, select, textarea\):focus-visible\s*\{[^}]*outline:/);
   assert.match(stylesheet, /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[^}]*transition-duration:\s*\.01ms[^}]*animation-duration:\s*\.01ms/);
   assert.match(stylesheet, /button:disabled, input:disabled, select:disabled, textarea:disabled\s*\{/);
+  assert.match(stylesheet, /\.react-nav\s*\{[^}]*flex-wrap:\s*nowrap[^}]*overflow-x:\s*auto/);
+  assert.match(stylesheet, /\.react-nav > a,[\s\S]*min-height:\s*44px/);
+  assert.match(stylesheet, /\.advertiser-help-contact > span\s*\{[^}]*clip-path:\s*inset\(50%\)/);
+  const chrome = fs.readFileSync(path.join(publicRoot, 'site-chrome.js'), 'utf8');
+  assert.match(chrome, /class="advertiser-help-contact"[^>]*aria-label="Dúvidas para anunciar\?/);
 });
 
 
 test('public discovery uses bounded sections and single-column mobile cards', () => {
   assert.match(stylesheet, /\.home-opportunities-section\s*\{[^}]*max-width:\s*1600px/);
   assert.match(stylesheet, /@media\s*\(max-width:\s*620px\)\s*\{[^}]*\.home-opportunities-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+  assert.match(stylesheet, /\.home-highlight-footer a\.home-highlight-details\s*\{[^}]*min-height:\s*44px/);
+  const opportunitiesStyles = fs.readFileSync(path.join(publicRoot, 'oportunidades.css'), 'utf8');
+  assert.match(opportunitiesStyles, /\.op-card-footer \.op-card-details,.op-card-footer \.op-whatsapp\s*\{[^}]*min-height:44px/);
+  assert.match(opportunitiesStyles, /\.op-card-footer \.op-share-button\s*\{[^}]*height:44px[^}]*width:44px/);
 });
 
 test('account forms stay aligned and profile actions remain clear on mobile', () => {
@@ -85,8 +94,11 @@ test('account forms stay aligned and profile actions remain clear on mobile', ()
 test('administration uses aligned navigation and contained responsive data views', () => {
   const adminStyles = fs.readFileSync(path.join(publicRoot, 'admin.css'), 'utf8');
   const adminUxStyles = fs.readFileSync(path.join(publicRoot, 'admin-ux.css'), 'utf8');
+  const adminScript = fs.readFileSync(path.join(publicRoot, 'admin.js'), 'utf8');
   assert.match(adminUxStyles, /\.admin-shell\s*\{[^}]*max-width:\s*1600px/);
   assert.match(adminUxStyles, /\.admin-shell > aside > button\s*\{[^}]*min-height:\s*44px/);
+  assert.match(adminUxStyles, /grid-template-columns:\s*20px minmax\(0,\s*1fr\)/);
+  assert.match(adminScript, /function normalizeAdminNavigation\(\)/);
   assert.match(adminStyles, /\.admin-property-card\s*\{[^}]*min-height:\s*190px/);
   assert.match(adminUxStyles, /\.admin-panel:has\(\.admin-users-table\)\s*\{\s*overflow:\s*visible/);
 });

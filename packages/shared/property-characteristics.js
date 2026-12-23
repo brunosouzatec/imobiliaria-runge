@@ -55,7 +55,11 @@
       try { data = JSON.parse(data) || {}; } catch (_) { data = {}; }
     }
     return Object.entries(data)
-      .filter(([key, item]) => labels[key] && item !== false && item !== null && item !== undefined && item !== '')
+      .filter(([key, item]) => {
+        if (!labels[key] || item === false || item === null || item === undefined || item === '') return false;
+        const numericKeys = ['area', 'area_total', 'area_construida', 'frente', 'quartos', 'suite', 'banheiros', 'vagas', 'salas'];
+        return !numericKeys.includes(key) || (typeof item !== 'boolean' && Number.isFinite(Number(item)) && Number(item) >= 0);
+      })
       .sort(([a], [b]) => order.indexOf(a) - order.indexOf(b))
       .map(([key, item]) => {
         const numeric = Number.isFinite(Number(item)) && String(item).trim() !== '';

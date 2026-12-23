@@ -349,7 +349,7 @@ h1 { font:500 clamp(2.2rem,4vw,4.5rem)/.98 Georgia,serif; margin:0 0 22px; lette
 .home-highlight-price { -webkit-box-orient:vertical; -webkit-line-clamp:2; color:#173c3d; display:-webkit-box; font-size:17px; line-height:1.25; margin-bottom:8px; min-height:42px; overflow:hidden; }
 .home-highlight-location { -webkit-box-orient:vertical; -webkit-line-clamp:2; color:#667473; display:-webkit-box; font-size:13px; line-height:1.45; margin:0; min-height:38px; overflow:hidden; }
 .home-highlight-footer { align-items:center; border-top:1px solid #e1e7e3; color:#84918f; display:flex; font-size:11px; gap:10px; justify-content:space-between; margin-top:auto; padding-top:14px; }
-.home-highlight-footer a.home-highlight-details { align-items:center; background:#e5651c; border:1px solid #e5651c; border-radius:8px; box-sizing:border-box; color:#fff; display:inline-flex; flex:0 0 auto; font-size:12px; font-weight:700; gap:8px; justify-content:center; min-height:38px; padding:0 12px; text-decoration:none; white-space:nowrap; transition:background .18s ease,border-color .18s ease,transform .18s ease; }
+.home-highlight-footer a.home-highlight-details { align-items:center; background:#e5651c; border:1px solid #e5651c; border-radius:8px; box-sizing:border-box; color:#fff; display:inline-flex; flex:0 0 auto; font-size:12px; font-weight:700; gap:8px; justify-content:center; min-height:44px; padding:0 12px; text-decoration:none; white-space:nowrap; transition:background .18s ease,border-color .18s ease,transform .18s ease; }
 .home-highlight-footer a.home-highlight-details:hover { background:#c94f10; border-color:#c94f10; transform:translateY(-1px); }
 .home-highlight-details .material-symbol-icon { color:currentColor; font-size:18px; height:18px; line-height:1; width:18px; }
 .home-highlight-footer a.home-highlight-details:focus-visible { outline:3px solid #efb08b; outline-offset:2px; }
@@ -441,6 +441,85 @@ h1 { font:500 clamp(2.2rem,4vw,4.5rem)/.98 Georgia,serif; margin:0 0 22px; lette
 @media (max-width:700px) {
   .react-nav { gap:16px; justify-content:flex-start; }
   .react-nav > a:not(.react-action) { display:inline-flex !important; }
+}
+
+/* Shared controls use consistent hit areas and centered icon/text alignment. */
+.home-button,
+.react-nav > a,
+.react-nav .react-user-link,
+.react-button,
+.listing-property-footer-actions > a,
+.listing-property-footer-actions > button {
+  align-items: center;
+  box-sizing: border-box;
+  display: inline-flex;
+  justify-content: center;
+  min-height: 44px;
+}
+.react-button { line-height: 1.25; }
+.home-button:focus-visible,
+.react-nav > a:focus-visible,
+.react-nav .react-user-link:focus-visible {
+  border-radius: 5px;
+  outline: 3px solid rgba(8, 124, 118, .32);
+  outline-offset: 2px;
+}
+.home-category-clear:not(:disabled),
+.home-map-categories .home-category-clear:not(:disabled),
+.home-nearby-button,
+.listing-filter-clear,
+.listing-whatsapp-link,
+.listing-results-bar select,
+.admin-header button {
+  box-sizing: border-box;
+  min-height: 44px;
+}
+.home-nearby-button,
+.listing-whatsapp-link { align-items: center; display: inline-flex; justify-content: center; }
+.listing-photo-arrow { height: 44px; top: calc(50% - 22px); width: 44px; }
+.listing-photo-arrow .material-symbol-icon { font-size: 20px; height: 22px; width: 22px; }
+.admin-header button { align-items: center; display: inline-flex; justify-content: center; padding: 0 8px; }
+.leaflet-control-zoom a { box-sizing: border-box; height: 44px !important; line-height: 44px !important; width: 44px !important; }
+
+@media (max-width: 700px) {
+  .react-header { row-gap: 8px; }
+  .react-nav {
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 8px;
+    justify-content: space-between;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: none;
+    width: 100%;
+  }
+  .react-nav::-webkit-scrollbar { display: none; }
+  .react-nav > a,
+  .react-nav .react-user-menu,
+  .react-nav .react-action { flex: 0 0 auto; }
+  .react-nav > a,
+  .react-nav .react-action,
+  .react-nav .react-user-link { white-space: nowrap; }
+  .react-nav .react-user-link { display: inline-flex; min-height: 44px; }
+  .advertiser-help-contact {
+    border-radius: 50%;
+    gap: 0;
+    height: 52px;
+    justify-content: center;
+    min-width: 52px;
+    padding: 0;
+    width: 52px;
+  }
+  .advertiser-help-contact > span {
+    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+  }
 }
 
 /* Keep the map title and category controls in one balanced header row. */

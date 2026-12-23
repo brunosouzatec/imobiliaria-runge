@@ -40,7 +40,7 @@ test('property status is editable only through the authenticated admin action an
   assert.match(admin, /property-status-watermark/);
   assert.match(admin, /property-status-\$\{esc\(status\)\}/);
   assert.match(vue, /property-status-watermark/);
-  assert.equal((vue.match(/item\.status && item\.status !== \\'disponivel\\'/g) || []).length, 4);
+  assert.equal((vue.match(/item\.status && item\.status !== \\'disponivel\\'/g) || []).length, 5);
   assert.match(styles, /\.property-status-watermark/);
   assert.match(styles, /border-radius: 50%/);
   assert.match(styles, /content: "TATUÍ IMÓVEIS"/);
