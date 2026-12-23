@@ -8,8 +8,8 @@
     "test": "node --test"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.817.0",
-    "chart.js": "4.5.1",
+    "@aws-sdk/client-s3": "^3.1194.0",
+    "chart.js": "4.6.3",
     "mysql2": "^3.14.1",
     "nodemailer": "^10.0.10"
   }
