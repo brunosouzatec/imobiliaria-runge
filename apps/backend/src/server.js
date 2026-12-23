@@ -9,6 +9,7 @@ const PropertyOffers = require('../../../packages/shared/property-offers');
 const YouTubeVideo = require('../../../packages/shared/youtube-video');
 const PropertyDescription = require('../../../packages/shared/property-description');
 const PropertySecurity = require('../../../packages/shared/property-security');
+const PropertyQuality = require('../../../packages/shared/property-quality');
 const PropertyOpenGraph = require('../../../packages/shared/property-open-graph');
 const OpportunityMatching = require('../../../packages/shared/opportunity-matching');
 const Maintenance = require('../../../packages/shared/maintenance');
@@ -45,7 +46,9 @@ const pool = mysql.createPool({
   password: process.env.MYSQL_PASSWORD || '',
   database: process.env.MYSQL_DATABASE || 'imobiliaria_runge',
   waitForConnections: true,
-  connectionLimit: 10
+  connectionLimit: 10,
+  queueLimit: 50,
+  connectTimeout: 10_000
 });
 const mimeTypes = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.json':'application/json; charset=utf-8', '.png':'image/png', '.jpg':'image/jpeg', '.webp':'image/webp', '.svg':'image/svg+xml', '.woff2':'font/woff2' };
 const maintenancePage = path.join(webRoot, 'manutencao.html');
@@ -619,7 +622,7 @@ async function adminUser(req, res) {
   const token = cookies(req).admin_session; const session = adminSessions.get(token);
   if (!session || session.expiresAt < Date.now()) { if (token) adminSessions.delete(token); sendJson(res, 401, { error: 'Sessão administrativa expirada.' }); return null; }
   session.expiresAt = Date.now() + SESSION_TIMEOUT;
-  res.setHeader('Set-Cookie', adminCookie(token));
+  res.setHeader('Set-Cookie', adminCookie(token, SESSION_COOKIE_MAX_AGE, secureRequest(req)));
   const [[user]] = await pool.query('SELECT id,email,ativo FROM admin_usuarios WHERE id=?', [session.userId]);
   if (!user?.ativo) { adminSessions.delete(token); sendJson(res, 403, { error: 'Administrador inativo.' }); return null; }
   return user;
@@ -631,7 +634,7 @@ function propertyAuditSnapshot(property) {
   const characteristics = typeof property?.caracteristicas === 'string' ? (() => { try { return JSON.parse(property.caracteristicas || '{}'); } catch (_) { return {}; } })() : (property?.caracteristicas || {});
   return { tipo: property?.tipo || '', transacoes: property?.transacoes || '', preco: property?.preco ?? null, preco_venda: property?.preco_venda ?? null, preco_aluguel: property?.preco_aluguel ?? null, agua_inclusa: property?.agua_inclusa ?? false, luz_inclusa: property?.luz_inclusa ?? false, internet_inclusa: property?.internet_inclusa ?? false, condominio_incluso: property?.condominio_incluso ?? false, condominio_valor: property?.condominio_valor ?? null, categoria: property?.categoria || '', endereco: property?.endereco || '', cep: property?.cep || '', rua: property?.rua || '', numero: property?.numero || '', bairro: property?.bairro || '', cidade: property?.cidade || '', estado: property?.estado || '', descricao: property?.descricao || '', caracteristicas: characteristics, latitude: property?.latitude ?? null, longitude: property?.longitude ?? null, perimetro: property?.perimetro ?? null, youtube_video_id: property?.youtube_video_id || null };
 }
-function adminCookie(token, maxAge = SESSION_COOKIE_MAX_AGE) { return 'admin_session=' + token + '; HttpOnly; SameSite=Lax; Max-Age=' + maxAge + '; Path=/'; }
+function adminCookie(token, maxAge = SESSION_COOKIE_MAX_AGE, secure = false) { return 'admin_session=' + token + '; HttpOnly; SameSite=Lax; Max-Age=' + maxAge + '; Path=/' + (secure ? '; Secure' : ''); }
 async function ensureAdminAccount() { if (!process.env.ADMIN_EMAIL || !process.env.ADMIN_PASSWORD) return; const hash = await hashPassword(process.env.ADMIN_PASSWORD); await pool.query('INSERT INTO admin_usuarios (email,senha_hash) VALUES (?,?) ON DUPLICATE KEY UPDATE senha_hash=VALUES(senha_hash),ativo=TRUE', [process.env.ADMIN_EMAIL.trim().toLowerCase(), hash]); }
 
 async function ownedProperty(req, res, propertyId) { const userId = await authenticatedUser(req, res); if (!userId) return null; const [[property]] = await pool.query('SELECT * FROM imoveis WHERE id=? AND usuario_id=?', [propertyId, userId]); if (!property) { sendJson(res, 404, { error: 'ImÃ³vel nÃ£o encontrado.' }); return null; } return { userId, property }; }
@@ -692,6 +695,7 @@ function validPropertyInput(data, offer) {
   let features = data.caracteristicas || {};
   if (typeof features === 'string') { try { features = JSON.parse(features || '{}'); } catch (_) { return false; } }
   if (!features || typeof features !== 'object' || Array.isArray(features) || Buffer.byteLength(JSON.stringify(features), 'utf8') > 16384) return false;
+  if (PropertyQuality.invalidNumericCharacteristics(features).length) return false;
   if (data.video_youtube_url != null && (typeof data.video_youtube_url !== 'string' || data.video_youtube_url.length > 500 || !YouTubeVideo.isValidInput(data.video_youtube_url))) return false;
   if (data.latitude == null || data.latitude === '' || data.longitude == null || data.longitude === '') return false;
   let perimetro = data.perimetro;
@@ -715,6 +719,7 @@ function validPropertyInput(data, offer) {
 async function updateProperty(req, res, propertyId, adminId = null) {
   const owned = adminId ? await (async () => { const [[property]] = await pool.query('SELECT * FROM imoveis WHERE id=?', [propertyId]); if (!property) { sendJson(res, 404, { error: 'Imóvel não encontrado.' }); return null; } return { userId: adminId, property }; })() : await ownedProperty(req, res, propertyId); if (!owned) return;
   const d = await bodyJson(req); const offer = parsePropertyOffer(d);
+  if (PropertyQuality.invalidNumericCharacteristics(d?.caracteristicas).length) return sendJson(res, 400, { error: 'Área, quantidades de quartos, banheiros, vagas e demais medidas não podem ser negativas ou inválidas.' });
   if (!validPropertyInput(d, offer)) return sendJson(res, 400, { error: 'Confira os campos do imóvel, os valores e a localização.' });
   const youtubeVideoId = Object.prototype.hasOwnProperty.call(d, 'video_youtube_url') ? YouTubeVideo.extractId(d.video_youtube_url) : (owned.property.youtube_video_id || null);
   const termsAcceptance = adminId ? null : await ownerTermsFor(owned.userId, propertyId, d);
@@ -761,6 +766,7 @@ async function criarImovelComFotos(req, res) {
   const fotos = parsed.files.filter((file) => file.name === 'fotos');
   if (fotos.length > 10) return sendJson(res, 400, { error: 'Envie no máximo 10 fotos.' });
   const offer = parsePropertyOffer(d);
+  if (PropertyQuality.invalidNumericCharacteristics(d?.caracteristicas).length) return sendJson(res, 400, { error: 'Área, quantidades de quartos, banheiros, vagas e demais medidas não podem ser negativas ou inválidas.' });
   if (!validPropertyInput(d, offer)) return sendJson(res, 400, { error: 'Preencha corretamente os dados do imóvel, valores e localização.' });
   const titulo = PropertyOffers.displayTitle({ ...d, tipos_transacao: offer.types });
   if (sessionUser) userId = await authenticatedUser(req, res); if (sessionUser && !userId) return;
@@ -772,6 +778,7 @@ async function criarImovelComFotos(req, res) {
 }
 async function criarImovelJson(req, res) {
   const d = await bodyJson(req); const offer = parsePropertyOffer(d); const sessionUser = cookies(req).runge_session; let userId = null;
+  if (PropertyQuality.invalidNumericCharacteristics(d?.caracteristicas).length) return sendJson(res, 400, { error: 'Área, quantidades de quartos, banheiros, vagas e demais medidas não podem ser negativas ou inválidas.' });
   if (!validPropertyInput(d, offer)) return sendJson(res, 400, { error: 'Confira os dados obrigatórios, valores e localização do imóvel.' });
   if (sessionUser) userId = await authenticatedUser(req, res); if (sessionUser && !userId) return;
   if (!userId) { if (!validRegistration(d)) return sendJson(res, 400, { error: 'Confira os dados do anunciante e use uma senha válida.' }); userId = await insertUser(d); }
@@ -785,9 +792,11 @@ async function deletePropertyPhotoStored(req, res, propertyId, photoId, adminId 
 const server = http.createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Content-Security-Policy', "frame-ancestors 'none'; base-uri 'self'; object-src 'none'");
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self)');
   res.setHeader('X-Permitted-Cross-Domain-Policies', 'none');
+  if (secureRequest(req)) res.setHeader('Strict-Transport-Security', 'max-age=31536000');
   try {
     const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
     if (Maintenance.shouldShow(url.pathname, process.env.MAINTENANCE_MODE)) {
@@ -837,7 +846,8 @@ const server = http.createServer(async (req, res) => {
       const tipo = String(url.searchParams.get('tipo') || '').trim();
       if (q) { filters.push('(titulo LIKE ? OR cidade LIKE ? OR descricao LIKE ? OR CAST(bairros AS CHAR) LIKE ? OR CAST(caracteristicas AS CHAR) LIKE ?)'); values.push(...Array(5).fill(`%${q}%`)); }
       if (tipo.length <= 80 && tipo) { filters.push('(tipo_imovel=? OR JSON_CONTAINS(COALESCE(tipos_imovel, JSON_ARRAY()), JSON_QUOTE(?)))'); values.push(tipo, tipo); }
-      const [rows] = await pool.query(`SELECT * FROM oportunidades_compra WHERE ${filters.join(' AND ')} ORDER BY publicada_em DESC, id DESC LIMIT ${limit}`, values);
+      const orderBy = ({ 'valor-menor': 'COALESCE(valor_minimo,valor_maximo,999999999) ASC, publicada_em DESC, id DESC', 'valor-maior': 'COALESCE(valor_maximo,valor_minimo,0) DESC, publicada_em DESC, id DESC' })[url.searchParams.get('ordem')] || 'publicada_em DESC, id DESC';
+      const [rows] = await pool.query(`SELECT * FROM oportunidades_compra WHERE ${filters.join(' AND ')} ORDER BY ${orderBy} LIMIT ${limit}`, values);
       return sendJson(res, 200, rows.map(opportunityJson), { 'Cache-Control': 'public, max-age=30, s-maxage=30, stale-while-revalidate=60' });
     }
     if (url.pathname === '/api/oportunidade-tipos' && req.method === 'GET') {
@@ -857,6 +867,8 @@ const server = http.createServer(async (req, res) => {
         const pageSize = Math.min(Math.max(Number.parseInt(url.searchParams.get('limit') || '12', 10) || 12, 1), 24);
         const filters = [];
         const values = [];
+        const includeUnavailable = url.searchParams.get('incluirIndisponiveis') === '1';
+        if (!includeUnavailable) filters.push("COALESCE(i.status,'disponivel')='disponivel'");
         const query = String(url.searchParams.get('q') || '').trim().slice(0, 120);
         if (query) {
           filters.push('(i.categoria LIKE ? OR i.bairro LIKE ? OR i.endereco LIKE ? OR i.descricao LIKE ?)');
@@ -884,7 +896,7 @@ const server = http.createServer(async (req, res) => {
         const items = await comFotos(rows);
         return sendJson(res, 200, { items, total: Number(count.total), page, pageSize, hasMore: page * pageSize < Number(count.total) }, { 'Cache-Control': 'public, max-age=30, s-maxage=30, stale-while-revalidate=60' });
       }
-      const [rows] = await pool.query('SELECT * FROM imoveis ORDER BY id DESC');
+      const [rows] = await pool.query("SELECT * FROM imoveis WHERE COALESCE(status,'disponivel')='disponivel' ORDER BY id DESC");
       return sendJson(res, 200, await comFotos(rows), { 'Cache-Control': 'public, max-age=30, s-maxage=30, stale-while-revalidate=60' });
     }
     if (url.pathname === '/api/imoveis/destaques' && req.method === 'GET') {
@@ -895,6 +907,7 @@ const server = http.createServer(async (req, res) => {
         FROM imoveis i
         LEFT JOIN imovel_visualizacoes v ON v.imovel_id = i.id
           AND v.created_at >= DATE_FORMAT(CURRENT_DATE, '%Y-%m-01')
+        WHERE COALESCE(i.status,'disponivel')='disponivel'
         GROUP BY i.id
         ORDER BY visualizacoes DESC, i.created_at DESC, i.id DESC
         LIMIT ${limit}`);
@@ -1146,4 +1159,5 @@ const server = http.createServer(async (req, res) => {
 server.headersTimeout = 15_000;
 server.requestTimeout = 120_000;
 server.keepAliveTimeout = 5_000;
+server.maxHeadersCount = 100;
 runMigrations(pool).then(()=>ensureAdminAccount()).then(()=>server.listen(port,()=>console.log(`Imobiliária Runge disponível em http://localhost:${port}`))).catch(error=>{console.error('Falha ao executar migrations do MySQL:',error);process.exit(1);});

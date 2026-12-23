@@ -11,9 +11,9 @@ test('sessões globais expiram após uma hora de inatividade e renovam o cookie 
   assert.match(server, /const SESSION_TIMEOUT = 60 \* 60 \* 1000;/);
   assert.match(server, /const SESSION_COOKIE_MAX_AGE = Math\.floor\(SESSION_TIMEOUT \/ 1000\);/);
   assert.match(server, /session\.expiresAt = Date\.now\(\) \+ SESSION_TIMEOUT; res\.setHeader\('Set-Cookie', sessionCookie\(req, token\)\)/);
-  assert.match(server, /session\.expiresAt = Date\.now\(\) \+ SESSION_TIMEOUT;\s+res\.setHeader\('Set-Cookie', adminCookie\(token\)\)/);
+  assert.match(server, /session\.expiresAt = Date\.now\(\) \+ SESSION_TIMEOUT;\s+res\.setHeader\('Set-Cookie', adminCookie\(token, SESSION_COOKIE_MAX_AGE, secureRequest\(req\)\)\)/);
   assert.match(server, /function sessionCookie\(req, token, maxAge = SESSION_COOKIE_MAX_AGE\)/);
-  assert.match(server, /function adminCookie\(token, maxAge = SESSION_COOKIE_MAX_AGE\)/);
+  assert.match(server, /function adminCookie\(token, maxAge = SESSION_COOKIE_MAX_AGE, secure = false\)/);
   assert.equal((pages.match(/expira após 1 hora sem atividade/g) || []).length, 2);
   assert.doesNotMatch(pages, /expira após 10 minutos sem atividade/);
 });

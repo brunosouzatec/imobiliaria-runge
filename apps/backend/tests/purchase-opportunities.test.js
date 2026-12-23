@@ -52,7 +52,7 @@ test('administração oferece criação, alteração de status, exclusão e audi
   assert.match(server, /adminOpportunity && req\.method === 'DELETE'/);
   assert.match(server, /audit\(adminId, updating \? 'editar' : 'criar', 'oportunidade'/);
   assert.match(admin, /data-tab="opportunities"/);
-  assert.match(admin, /Oportunidades de compra/);
+  assert.match(admin, /Buscas de imóveis/);
   assert.match(admin, /name="op-transaction" value="Venda"/);
   assert.match(admin, /name="op-transaction" value="Aluguel"/);
   assert.match(admin, /name="op-transaction" value="Permuta"/);
@@ -114,9 +114,9 @@ test('listagem e detalhe públicos existem e usam contato contextual', () => {
   assert.match(opportunities, /class="op-share-button" type="button"[\s\S]*aria-label="Compartilhar oportunidade:/);
   assert.match(opportunities, /op-share-button[\s\S]*<span aria-hidden="true">share<\/span><\/button>/);
   assert.match(opportunityStyles, /\.op-card-hit-area\{inset:0;position:absolute;z-index:1\}/);
-  assert.match(opportunityStyles, /\.op-card-footer \.op-share-button\{box-sizing:border-box;height:42px;padding:0;width:42px\}/);
+  assert.match(opportunityStyles, /\.op-card-footer \.op-share-button\{box-sizing:border-box;height:44px;padding:0;width:44px\}/);
   assert.match(opportunityStyles, /\.op-card-footer \.op-card-details\{background:#08716d/);
-  assert.match(opportunityStyles, /@media\(min-width:901px\)\{\.op-card-footer\{align-content:center;grid-template-columns:minmax\(0,1fr\) 42px;margin:0\}/);
+  assert.match(opportunityStyles, /@media\(min-width:901px\)\{\.op-card-footer\{align-content:center;grid-template-columns:minmax\(0,1fr\) 44px;margin:0\}/);
   assert.match(opportunityStyles, /@media\(max-width:760px\)\{\.op-grid\{grid-template-columns:minmax\(0,1fr\)\}\}/);
   assert.match(opportunities, /OpportunityShare\?\.share\(item\)/);
   assert.match(opportunities, /data-op-share/);

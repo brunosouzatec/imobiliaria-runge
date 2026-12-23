@@ -620,3 +620,20 @@
 }
 
 .profile-settings { border-radius:var(--radius-card); box-shadow:var(--shadow-card); }
+
+.listing-status-toggle {
+  align-items: center;
+  color: #536e6c;
+  display: inline-flex;
+  flex: 1 1 100%;
+  font-size: .82rem;
+  gap: 8px;
+  justify-content: flex-end;
+  padding-top: 3px;
+}
+.listing-status-toggle input { accent-color: #087c76; height: 17px; width: 17px; }
+.listing-unavailable-note { align-items: center; background: #f4f6f2; border: 1px solid #dce5df; border-radius: 6px; color: #5e716e; display: inline-flex; font-size: .75rem; font-weight: 700; min-height: 38px; padding: 0 10px; }
+.property-detail-unavailable { background: #f5f7f4; border: 1px solid #dce5df; border-radius: 8px; color: #536e6c; font-size: .88rem; line-height: 1.5; margin: 0; padding: 11px 13px; }
+@media (max-width: 700px) {
+  .listing-status-toggle { justify-content: flex-start; }
+}

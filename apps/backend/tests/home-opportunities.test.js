@@ -12,7 +12,8 @@ const styles = fs.readFileSync(path.join(root, 'apps/frontend/public/react.css')
 test('home shows up to three current public purchase opportunities in a dedicated responsive section', () => {
   assert.match(server, /url\.pathname === '\/api\/oportunidades' && req\.method === 'GET'/);
   assert.match(server, /const limit = Number\.isFinite\(requestedLimit\).*Math\.min\(Math\.max\(requestedLimit, 1\), 100\)/);
-  assert.match(server, /WHERE \$\{filters\.join\(' AND '\)\} ORDER BY publicada_em DESC, id DESC LIMIT \$\{limit\}/);
+  assert.match(server, /const orderBy = \(\{ 'valor-menor':/);
+  assert.match(server, /WHERE \$\{filters\.join\(' AND '\)\} ORDER BY \$\{orderBy\} LIMIT \$\{limit\}/);
   assert.match(home, /fetch\('\/api\/oportunidades\?limit=3'\)/);
   assert.match(home, /items\.slice\(0, 3\)/);
   assert.match(home, /OpportunityShare\?\.share\(item\)/);

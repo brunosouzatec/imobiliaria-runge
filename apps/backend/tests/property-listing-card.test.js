@@ -35,7 +35,7 @@ test('card usa o SVG da marca WhatsApp e preserva os links de contato e detalhes
   assert.match(card[1], /Ver detalhes →/);
   assert.match(contactStyles, /\.listing-whatsapp-icon\s*\{[^}]*height:\s*18px;[^}]*width:\s*18px/);
   assert.match(contactStyles, /\.listing-property-footer-actions > a:not\(\.listing-edit-link\)[\s\S]*?min-height: 38px/);
-  assert.match(contactStyles, /\.listing-property-footer \.listing-whatsapp-link[\s\S]*?min-height: 38px/);
+  assert.match(contactStyles, /\.listing-property-footer \.listing-whatsapp-link[\s\S]*?min-height: 44px/);
 });
 
 test('meus imóveis usa a mesma lista horizontal da listagem pública', () => {
@@ -75,7 +75,7 @@ test('listagem oferece ordenação por recência e preço, aplicada aos resultad
 
 test('home e listagem oferecem filtro de transação por permuta', () => {
   assert.equal((app.match(/<option value="Permuta">Permuta<\/option>/g) || []).length, 2);
-  assert.match(app, /filters\.value\.tipo === 'Permuta' \? 'Imóveis que aceitam permuta em Tatuí'/);
+  assert.match(app, /filters\.value\.tipo === 'Permuta' \? 'Imóveis que aceitam permuta em Tatuí e região'/);
   assert.match(app, /filters\.tipo === 'Aluguel' \? 'Alugar' : 'Permuta'/);
 });
 
